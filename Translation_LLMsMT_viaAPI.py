@@ -1,9 +1,8 @@
 """
-1. Prompt:我已成功接入DeepSeek的API。我现在想完成的任务是：我有一个文件夹里有187份英文txt文件，我想用API的方法获得英文译本，如何操作。
-2. 本代码的主要任务：
+1. 本代码的主要任务：
     （1）通过DeepSeek、Kimi等大语言模型获取英译汉文本（LLMsMT）。
-    （2）批量进行翻译任务，批量得到翻译结果，翻译得到的txt文件放到指定文件夹中。
-3. 其他：从官网给的基础的接口文档来看，DeepSeek和Kimi的接口方法基本一致。需要注意的修改事项写到注释中。
+    （2）批量完成翻译任务，得到翻译结果以txt格式保存，并放到指定文件夹中。
+2. 其他：所有LLMs的接口方法基本一致，记得修改秘钥。
 """
 
 import os
@@ -11,8 +10,8 @@ from openai import OpenAI
 from time import sleep
 
 
-# 配置DeepSeek API/Kimi API【密钥保存在桌面的txt文件中。】
-# 这里写了两个版本，可以随用随切。
+# 配置DeepSeek API/Kimi API
+# 由于每个大语言模型需要调用的模型不同，所以这里写了3个版本。
 
 '''
 # Kimi版
@@ -34,8 +33,8 @@ model = "qwen3-max"
 '''
 
 # 设置翻译文件夹路径
-source_folder = "SOURCE FOLDER'S ADDRESS"  # 替换为你的英文TXT文件夹路径
-output_folder = "TARGET FOLDER'S ADDRESS" # 翻译后文件保存路径
+source_folder = "SOURCE FOLDER'S ADDRESS"  # 替换为英语源文TXT文件夹路径
+output_folder = "TARGET FOLDER'S ADDRESS" # 英译汉的翻译文件保存路径
 
 # 创建输出文件夹（如果不存在）
 os.makedirs(output_folder, exist_ok=True)
@@ -48,8 +47,8 @@ def translate_text(text):
         response = client.chat.completions.create(
             model=model,
             messages=[  #prompt语句可以根据你的要求更改
-                {"role": "system", "content": "你是一名专业的翻译，擅长将汉语准确、流畅地翻译成英语。"},    # 别忘了改翻译方向！！！！
-                {"role": "user", "content": f"请将以下汉语内容翻译成英语：\n\n{text}"}
+                {"role": "system", "content": "你是一名专业的翻译，擅长将英语准确、流畅地翻译成汉语。"},    # 复用时可以根据需要修改翻译方向。
+                {"role": "user", "content": f"请将以下英语内容翻译成汉语：\n\n{text}"}
             ],
             temperature=0.5  # DeepSeek官方文件建议翻译任务的temperature设置为1.3。具体设置多少temprature要去官网看。KIMI不允许超过1.
         )
